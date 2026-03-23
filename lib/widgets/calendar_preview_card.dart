@@ -25,7 +25,7 @@ class CalendarPreviewCard extends StatelessWidget {
     if (match.availabilityRate >= 0.35) {
       return AppTheme.softGreen;
     }
-    return AppTheme.softRed;
+    return AppTheme.softOrange;
   }
 
   @override

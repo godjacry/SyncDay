@@ -149,108 +149,129 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                    Center(
-                      child: Container(
-                        width: 46,
-                        height: 5,
-                        decoration: BoxDecoration(
-                          color: AppTheme.border,
-                          borderRadius: BorderRadius.circular(999),
+                      Center(
+                        child: Container(
+                          width: 46,
+                          height: 5,
+                          decoration: BoxDecoration(
+                            color: AppTheme.border,
+                            borderRadius: BorderRadius.circular(999),
+                          ),
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 18),
-                    Text('Дата ${date.day}.${date.month}.${date.year}', style: Theme.of(context).textTheme.headlineMedium),
-                    const SizedBox(height: 8),
-                    Text(
-                      'Firestore overrides: ${SyncDayFirestoreSchema.overrideDocumentPath(widget.currentUserId)}',
-                      style: Theme.of(context).textTheme.bodyMedium,
-                    ),
-                    const SizedBox(height: 18),
-                    Container(
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: AppTheme.statusColor(refreshedStatus),
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Row(
-                        children: [
-                          Text(refreshedStatus.emoji, style: const TextStyle(fontSize: 24)),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(refreshedStatus.label, style: Theme.of(context).textTheme.titleMedium),
-                                const SizedBox(height: 4),
-                                Text(
-                                  refreshedHasOverride ? 'Ручное изменение активно' : 'Статус получен из графика pattern',
-                                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppTheme.textPrimary),
-                                ),
-                              ],
-                            ),
-                          ),
-                          if (refreshedHasOverride)
-                            TextButton(onPressed: clearOverride, child: const Text('Сбросить')),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 18),
-                    Text('Кто свободен', style: Theme.of(context).textTheme.titleMedium),
-                    const SizedBox(height: 10),
-                    if (refreshedDayMatch.availableUsers.isEmpty)
+                      const SizedBox(height: 18),
                       Text(
-                        'В этот день никто не свободен.',
+                        'Дата ${date.day}.${date.month}.${date.year}',
+                        style: Theme.of(context).textTheme.headlineMedium,
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'Firestore overrides: ${SyncDayFirestoreSchema.overrideDocumentPath(widget.currentUserId)}',
                         style: Theme.of(context).textTheme.bodyMedium,
-                      )
-                    else
+                      ),
+                      const SizedBox(height: 18),
+                      Container(
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: AppTheme.statusColor(refreshedStatus),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Row(
+                          children: [
+                            Text(refreshedStatus.emoji, style: const TextStyle(fontSize: 24)),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    refreshedStatus.label,
+                                    style: Theme.of(context).textTheme.titleMedium,
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    refreshedHasOverride
+                                        ? 'Ручное изменение активно'
+                                        : 'Статус получен из графика pattern',
+                                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                          color: AppTheme.textPrimary,
+                                        ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            if (refreshedHasOverride)
+                              TextButton(
+                                onPressed: clearOverride,
+                                child: const Text('Сбросить'),
+                              ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 18),
+                      Text('Кто свободен', style: Theme.of(context).textTheme.titleMedium),
+                      const SizedBox(height: 10),
+                      if (refreshedDayMatch.availableUsers.isEmpty)
+                        Text(
+                          'В этот день никто не свободен.',
+                          style: Theme.of(context).textTheme.bodyMedium,
+                        )
+                      else
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: refreshedDayMatch.availableUsers
+                              .map(
+                                (user) => Chip(
+                                  label: Text(user.name),
+                                  avatar: const Icon(Icons.person_rounded, size: 16),
+                                  side: const BorderSide(color: AppTheme.border),
+                                ),
+                              )
+                              .toList(),
+                        ),
+                      const SizedBox(height: 18),
+                      Text('Группы', style: Theme.of(context).textTheme.titleMedium),
+                      const SizedBox(height: 10),
+                      ...refreshedGroupStats.map(
+                        (item) => Padding(
+                          padding: const EdgeInsets.only(bottom: 10),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  item.group.name,
+                                  style: Theme.of(context).textTheme.bodyLarge,
+                                ),
+                              ),
+                              Text(
+                                '${item.match.availableCount}/${item.match.totalUsers}',
+                                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                                      color: AppTheme.primary,
+                                    ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 18),
+                      Text('Изменить день', style: Theme.of(context).textTheme.titleMedium),
+                      const SizedBox(height: 10),
                       Wrap(
                         spacing: 8,
-                        runSpacing: 8,
-                        children: refreshedDayMatch.availableUsers
+                        runSpacing: 10,
+                        children: DayStatus.values
                             .map(
-                              (user) => Chip(
-                                label: Text(user.name),
-                                avatar: const Icon(Icons.person_rounded, size: 16),
-                                side: const BorderSide(color: AppTheme.border),
+                              (status) => _StatusActionChip(
+                                status: status,
+                                selected: refreshedStatus == status,
+                                onTap: () => applyOverride(status),
                               ),
                             )
                             .toList(),
                       ),
-                    const SizedBox(height: 18),
-                    Text('Группы', style: Theme.of(context).textTheme.titleMedium),
-                    const SizedBox(height: 10),
-                    ...refreshedGroupStats.map(
-                      (item) => Padding(
-                        padding: const EdgeInsets.only(bottom: 10),
-                        child: Row(
-                          children: [
-                            Expanded(child: Text(item.group.name, style: Theme.of(context).textTheme.bodyLarge)),
-                            Text(
-                              '${item.match.availableCount}/${item.match.totalUsers}',
-                              style: Theme.of(context).textTheme.titleMedium?.copyWith(color: AppTheme.primary),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 18),
-                    Text('Изменить день', style: Theme.of(context).textTheme.titleMedium),
-                    const SizedBox(height: 10),
-                    Wrap(
-                      spacing: 10,
-                      runSpacing: 10,
-                      children: DayStatus.values
-                          .map(
-                            (status) => _StatusActionChip(
-                              status: status,
-                              selected: refreshedStatus == status,
-                              onTap: () => applyOverride(status),
-                            ),
-                          )
-                          .toList(),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             );
